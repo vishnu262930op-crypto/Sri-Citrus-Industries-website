@@ -1,414 +1,598 @@
 
-import React, { useState } from "react";
-import { motion } from "framer-motion";
+import { useEffect, useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
 import {
-  Factory,
-  Menu,
-  X,
-  ArrowUpRight,
-  Phone,
-  Mail,
-  MapPin,
-  CheckCircle2,
-  ShieldCheck,
-  Truck,
-  Settings,
-  ChevronRight,
+  ArrowRight, ArrowUpRight, ArrowDown, Menu, X,
+  Factory, Package, Building2, Phone, Mail, MapPin,
+  Award, Settings, Globe, CheckCircle2, Send,
+  MoveUpRight, Sparkles
 } from "lucide-react";
 import "./App.css";
 
 const products = [
-  {
-    number: "01",
-    name: "Structural Steel",
-    description: "Steel solutions for industrial and structural applications.",
-    image:
-      "https://images.unsplash.com/photo-1504917595217-d4dc5ebe6122?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    number: "02",
-    name: "Steel Fabrication",
-    description: "Fabrication solutions designed around project requirements.",
-    image:
-      "https://images.unsplash.com/photo-1567789884554-0b844b597180?auto=format&fit=crop&w=900&q=85",
-  },
-  {
-    number: "03",
-    name: "Industrial Components",
-    description: "Components for industrial and engineering projects.",
-    image:
-      "https://images.unsplash.com/photo-1581091226825-a6a2a5aee158?auto=format&fit=crop&w=900&q=85",
-  },
+  "product-1.jpeg", "product-2.jpeg", "product-3.jpeg",
+  "product-4.jpeg", "product-5.jpeg", "product-6.jpeg",
+  "product-7.jpeg", "product-8.jpeg", "product-9.jpeg",
+  "product-10.jpeg", "product-16.jpeg", "product-17.jpeg"
 ];
 
-const services = [
-  {
-    icon: <Factory />,
-    title: "Manufacturing",
-    text: "Industrial manufacturing solutions with attention to quality.",
-  },
-  {
-    icon: <Settings />,
-    title: "Custom Fabrication",
-    text: "Solutions developed to match your project requirements.",
-  },
-  {
-    icon: <Truck />,
-    title: "Project Support",
-    text: "Support from enquiry through project delivery.",
-  },
+const projects = Array.from({ length: 15 }, (_, i) =>
+  `project-${i + 1}.jpeg`
+);
+
+const pages = [
+  { name: "Home", path: "/" },
+  { name: "About", path: "/about" },
+  { name: "Products", path: "/products" },
+  { name: "Manufacturing", path: "/manufacturing" },
+  { name: "Projects", path: "/projects" },
+  { name: "Contact", path: "/contact" },
 ];
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 28 },
+  visible: { opacity: 1, y: 0 }
+};
 
 function App() {
+  const [page, setPage] = useState(
+    pages.some(item => item.path === window.location.pathname)
+      ? window.location.pathname
+      : "/"
+  );
   const [menuOpen, setMenuOpen] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    phone: "",
-    message: "",
-  });
 
-  const handleChange = (e) => {
-    setForm({ ...form, [e.target.name]: e.target.value });
-  };
+  useEffect(() => {
+    const handleBack = () => {
+      setPage(
+        pages.some(item => item.path === window.location.pathname)
+          ? window.location.pathname
+          : "/"
+      );
+      setMenuOpen(false);
+    };
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    alert(
-      "Thank you for your enquiry! The website form is currently in preview mode. We will connect it to Supabase next."
-    );
-    setForm({ name: "", email: "", phone: "", message: "" });
-  };
+    window.addEventListener("popstate", handleBack);
+    return () => window.removeEventListener("popstate", handleBack);
+  }, []);
 
-  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => {
+    document.body.style.overflow = menuOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [menuOpen]);
+
+  function navigate(path) {
+    if (path !== page) {
+      window.history.pushState({}, "", path);
+      setPage(path);
+    }
+    setMenuOpen(false);
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
 
   return (
-    <div className="site-wrapper">
+    <div className="site">
       <header className="navbar">
-        <a href="#home" className="brand" onClick={closeMenu}>
-          <span className="brand-icon">
-            <Factory size={25} />
-          </span>
-          <span>
-            <strong>SRI CITRUS</strong>
+        <button className="brand" onClick={() => navigate("/")} aria-label="Sri Citrus Industries home">
+          <img
+  className="brand-logo"
+  src="/images/logo.jpeg"
+  alt="Sri Citrus Industries"
+/>
+          <span className="brand-name">
+            SRI CITRUS
             <small>INDUSTRIES</small>
           </span>
-        </a>
+        </button>
+
+        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
+          {pages.map(item => (
+            <button
+              key={item.path}
+              className={page === item.path ? "nav-link active" : "nav-link"}
+              onClick={() => navigate(item.path)}
+            >
+              {item.name}
+            </button>
+          ))}
+          <button className="nav-contact" onClick={() => navigate("/contact")}>
+            Get in touch <ArrowUpRight size={16} />
+          </button>
+        </nav>
 
         <button
           className="menu-toggle"
           onClick={() => setMenuOpen(!menuOpen)}
-          aria-label="Toggle navigation"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={menuOpen}
         >
           {menuOpen ? <X /> : <Menu />}
         </button>
-
-        <nav className={menuOpen ? "nav-links open" : "nav-links"}>
-          {["Home", "About", "Products", "Services", "Contact"].map((item) => (
-            <a
-              key={item}
-              href={`#${item.toLowerCase()}`}
-              onClick={closeMenu}
-            >
-              {item}
-            </a>
-          ))}
-          <a href="#contact" className="nav-cta" onClick={closeMenu}>
-            Get a Quote <ArrowUpRight size={16} />
-          </a>
-        </nav>
       </header>
 
-      <main>
-        <section className="hero" id="home">
-          <div className="hero-image" />
-          <div className="hero-overlay" />
-          <div className="hero-content">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.7 }}
-            >
-              <span className="eyebrow">
-                <span className="orange-line" />
-                ENGINEERING • MANUFACTURING • INDUSTRY
-              </span>
-              <h1>
-                BUILT FOR
-                <br />
-                <span>STRENGTH.</span>
-                <br />
-                MADE FOR
-                <br />
-                THE FUTURE.
-              </h1>
-              <p>
-                Industrial solutions driven by precision, quality, and a
-                commitment to getting the job done right.
-              </p>
-              <div className="hero-buttons">
-                <a href="#products" className="btn-primary">
-                  Explore Products <ArrowUpRight size={18} />
-                </a>
-                <a href="#about" className="btn-outline">
-                  Discover Our Company
-                </a>
-              </div>
-            </motion.div>
-          </div>
-          <div className="hero-bottom">
-            <span>PRECISION IN EVERY DETAIL</span>
-            <span>SCROLL TO EXPLORE ↓</span>
-          </div>
-          <div className="hero-number">01 / 04</div>
-        </section>
+      <AnimatePresence mode="wait">
+        <motion.main
+          key={page}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -8 }}
+          transition={{ duration: 0.28 }}
+        >
+          {page === "/" && <Home navigate={navigate} />}
+          {page === "/about" && <About navigate={navigate} />}
+          {page === "/products" && <Products navigate={navigate} />}
+          {page === "/manufacturing" && <Manufacturing navigate={navigate} />}
+          {page === "/projects" && <Projects />}
+          {page === "/contact" && <Contact />}
+        </motion.main>
+      </AnimatePresence>
 
-        <section className="intro-strip">
-          <p>
-            BUILDING INDUSTRY THROUGH <span>QUALITY & PRECISION.</span>
-          </p>
-        </section>
-
-        <section className="section about-section" id="about">
-          <div className="section-label">
-            <span>01</span> / ABOUT US
-          </div>
-          <div className="about-grid">
-            <div>
-              <h2>
-                ENGINEERED
-                <br />
-                TO <span>PERFORM.</span>
-              </h2>
-            </div>
-            <div className="about-copy">
-              <p className="large-copy">
-                Strong foundations. Smart solutions. Reliable partnerships.
-              </p>
-              <p>
-                Sri Citrus Industries is focused on delivering industrial
-                solutions with care, consistency, and attention to detail.
-                We believe every project deserves thoughtful execution and
-                dependable service.
-              </p>
-              <a href="#contact" className="text-link">
-                Talk to our team <ArrowUpRight size={18} />
-              </a>
-            </div>
-          </div>
-          <div className="values-row">
-            <div>
-              <ShieldCheck />
-              <span>Quality Focus</span>
-            </div>
-            <div>
-              <Settings />
-              <span>Precision Work</span>
-            </div>
-            <div>
-              <Truck />
-              <span>Reliable Support</span>
-            </div>
-          </div>
-        </section>
-
-        <section className="products-section section" id="products">
-          <div className="section-label">
-            <span>02</span> / OUR PRODUCTS
-          </div>
-          <div className="section-heading">
-            <div>
-              <h2>
-                WHAT WE <span>DO.</span>
-              </h2>
-              <p>Explore our industrial product and solution categories.</p>
-            </div>
-            <a href="#contact" className="text-link">
-              Discuss a project <ArrowUpRight size={18} />
-            </a>
-          </div>
-
-          <div className="product-grid">
-            {products.map((product, index) => (
-              <motion.article
-                className="product-card"
-                key={product.number}
-                initial={{ opacity: 0, y: 35 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.12 }}
-              >
-                <div className="product-image">
-                  <img src={product.image} alt={product.name} />
-                  <span className="product-number">{product.number}</span>
-                  <a href="#contact" className="product-arrow" aria-label="Enquire">
-                    <ArrowUpRight />
-                  </a>
-                </div>
-                <div className="product-info">
-                  <h3>{product.name}</h3>
-                  <p>{product.description}</p>
-                </div>
-              </motion.article>
-            ))}
-          </div>
-        </section>
-
-        <section className="services-section section" id="services">
-          <div className="section-label">
-            <span>03</span> / OUR SERVICES
-          </div>
-          <div className="section-heading">
-            <div>
-              <h2>
-                SOLUTIONS THAT
-                <br />
-                <span>MOVE INDUSTRY.</span>
-              </h2>
-            </div>
-          </div>
-          <div className="service-grid">
-            {services.map((service, index) => (
-              <motion.div
-                className="service-card"
-                key={service.title}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: index * 0.12 }}
-              >
-                <div className="service-icon">{service.icon}</div>
-                <h3>{service.title}</h3>
-                <p>{service.text}</p>
-                <a href="#contact" aria-label={`Ask about ${service.title}`}>
-                  <ChevronRight />
-                </a>
-              </motion.div>
-            ))}
-          </div>
-        </section>
-
-        <section className="project-banner">
-          <div className="project-banner-overlay" />
-          <div className="project-banner-content">
-            <span className="eyebrow">HAVE A PROJECT IN MIND?</span>
-            <h2>
-              LET'S BUILD
-              <br />
-              SOMETHING <span>STRONG.</span>
-            </h2>
-            <a href="#contact" className="btn-primary">
-              Start an Enquiry <ArrowUpRight size={18} />
-            </a>
-          </div>
-        </section>
-
-        <section className="contact-section section" id="contact">
-          <div className="section-label">
-            <span>04</span> / CONTACT US
-          </div>
-          <div className="contact-grid">
-            <div className="contact-info">
-              <h2>
-                LET'S TALK
-                <br />
-                <span>BUSINESS.</span>
-              </h2>
-              <p>
-                Have a question or a project to discuss? Send us an enquiry.
-                Our team can follow up with you.
-              </p>
-              <div className="contact-detail">
-                <Mail />
-                <span>
-                  <small>EMAIL</small>
-                  Add your business email
-                </span>
-              </div>
-              <div className="contact-detail">
-                <Phone />
-                <span>
-                  <small>PHONE</small>
-                  Add your business phone
-                </span>
-              </div>
-              <div className="contact-detail">
-                <MapPin />
-                <span>
-                  <small>LOCATION</small>
-                  Add your business address
-                </span>
-              </div>
-            </div>
-
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <h3>Send an Enquiry</h3>
-              <p>Fill in your details and tell us about your requirements.</p>
-              <label htmlFor="name">Your Name</label>
-              <input
-                id="name"
-                name="name"
-                value={form.name}
-                onChange={handleChange}
-                placeholder="Enter your name"
-                required
-              />
-              <label htmlFor="email">Email Address</label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                value={form.email}
-                onChange={handleChange}
-                placeholder="Enter your email"
-                required
-              />
-              <label htmlFor="phone">Phone Number</label>
-              <input
-                id="phone"
-                name="phone"
-                value={form.phone}
-                onChange={handleChange}
-                placeholder="Enter your phone number"
-              />
-              <label htmlFor="message">Your Message</label>
-              <textarea
-                id="message"
-                name="message"
-                value={form.message}
-                onChange={handleChange}
-                placeholder="Tell us about your project..."
-                rows="4"
-                required
-              />
-              <button type="submit" className="btn-primary form-button">
-                Submit Enquiry <ArrowUpRight size={18} />
-              </button>
-              <small className="form-note">
-                Preview form — database connection will be added next.
-              </small>
-            </form>
-          </div>
-        </section>
-      </main>
-
-      <footer className="footer">
-        <a href="#home" className="brand footer-brand">
-          <span className="brand-icon">
-            <Factory size={24} />
-          </span>
-          <span>
-            <strong>SRI CITRUS</strong>
-            <small>INDUSTRIES</small>
-          </span>
-        </a>
-        <p>Industrial solutions built around quality and precision.</p>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} Sri Citrus Industries.</span>
-          <a href="#home">BACK TO TOP ↑</a>
-        </div>
-      </footer>
+      <Footer navigate={navigate} />
     </div>
+  );
+}
+
+function Eyebrow({ children }) {
+  return <div className="eyebrow"><span />{children}</div>;
+}
+
+function PageHero({ number, title, subtitle, image }) {
+  return (
+    <section className="page-hero">
+      {image && <div className="page-hero-image" style={{ backgroundImage: `url(${image})` }} />}
+      <div className="page-hero-inner">
+        <div className="section-label">{number} / SRI CITRUS INDUSTRIES</div>
+        <h1>{title}</h1>
+        <p>{subtitle}</p>
+      </div>
+      <div className="page-hero-index">SRI CITRUS <span>—</span> {number}</div>
+    </section>
+  );
+}
+
+function SectionHeading({ label, title, action, onAction }) {
+  return (
+    <div className="section-heading">
+      <div>
+        <div className="section-label">{label}</div>
+        <h2>{title}</h2>
+      </div>
+      {action && (
+        <button className="underlined-btn" onClick={onAction}>
+          {action} <ArrowUpRight size={17} />
+        </button>
+      )}
+    </div>
+  );
+}
+
+function Home({ navigate }) {
+  return (
+    <>
+      <section className="hero">
+        <div className="hero-image" />
+        <div className="hero-shade" />
+        <div className="hero-content">
+          <motion.div
+            initial="hidden"
+            animate="visible"
+            variants={{ visible: { transition: { staggerChildren: 0.12 } } }}
+          >
+            <motion.div className="hero-kicker" variants={fadeUp}>
+              <span /> INDUSTRY · INNOVATION · EXCELLENCE
+            </motion.div>
+            <motion.h1 variants={fadeUp}>
+              BUILT ON<br />
+              <span>QUALITY.</span><br />
+              DRIVEN BY<br />
+              PURPOSE.
+            </motion.h1>
+            <motion.p variants={fadeUp}>
+              A commitment to dependable work, thoughtful processes and
+              quality-focused industrial solutions.
+            </motion.p>
+            <motion.div className="hero-actions" variants={fadeUp}>
+              <button className="primary-btn" onClick={() => navigate("/about")}>
+                Discover our company <ArrowUpRight size={18} />
+              </button>
+              <button className="light-link" onClick={() => navigate("/products")}>
+                Explore products <ArrowRight size={17} />
+              </button>
+            </motion.div>
+          </motion.div>
+        </div>
+        <div className="hero-bottom">
+          <span>01 — SRI CITRUS INDUSTRIES</span>
+          <span>QUALITY / COMMITMENT / PROGRESS</span>
+          <button onClick={() => window.scrollTo({ top: window.innerHeight, behavior: "smooth" })}>
+            SCROLL TO EXPLORE <ArrowDown size={14} />
+          </button>
+        </div>
+        <div className="hero-side-label">INDUSTRIAL EXCELLENCE</div>
+      </section>
+
+      <section className="intro section-pad">
+        <div className="section-label">01 / WHO WE ARE</div>
+        <div className="intro-grid">
+          <h2>Building with purpose.<br /><span>Growing with confidence.</span></h2>
+          <div className="intro-copy">
+            <p className="lead">
+              Sri Citrus Industries is focused on quality, consistency and
+              professional standards. We believe lasting work begins with
+              attention to detail and a commitment to doing things well.
+            </p>
+            <button className="underlined-btn" onClick={() => navigate("/about")}>
+              Discover our story <ArrowUpRight size={17} />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section className="value-band">
+        <div><Factory /><span>Industrial focus</span></div>
+        <div><Award /><span>Quality commitment</span></div>
+        <div><Settings /><span>Process driven</span></div>
+        <div><Globe /><span>Future focused</span></div>
+      </section>
+
+      <section className="section-pad products-preview">
+        <SectionHeading
+          label="02 / OUR PRODUCTS"
+          title={<>A closer look at<br /><span>what we do.</span></>}
+          action="View all products"
+          onAction={() => navigate("/products")}
+        />
+        <div className="product-grid">
+          {products.slice(0, 3).map((photo, i) => (
+            <ProductCard photo={photo} index={i} key={photo} />
+          ))}
+        </div>
+      </section>
+
+      <section className="feature-story">
+        <div className="feature-story-image" />
+        <div className="feature-story-content">
+          <div className="section-label">03 / OUR CAPABILITIES</div>
+          <h2>Focused on<br /><span>doing it right.</span></h2>
+          <p>
+            Explore our manufacturing approach, industrial work and project
+            gallery to learn more about Sri Citrus Industries.
+          </p>
+          <button className="primary-btn" onClick={() => navigate("/manufacturing")}>
+            Explore our capabilities <ArrowUpRight size={18} />
+          </button>
+        </div>
+      </section>
+
+      <section className="section-pad project-preview">
+        <SectionHeading
+          label="04 / SELECTED WORK"
+          title={<>Work that reflects<br /><span>our commitment.</span></>}
+          action="Explore projects"
+          onAction={() => navigate("/projects")}
+        />
+        <div className="project-preview-grid">
+          <img src="/images/project-1.jpeg" alt="Sri Citrus project" loading="lazy" />
+          <img src="/images/project-2.jpeg" alt="Sri Citrus project" loading="lazy" />
+          <img src="/images/project-3.jpeg" alt="Sri Citrus project" loading="lazy" />
+        </div>
+      </section>
+
+      <section className="cta-section">
+        <div className="cta-glow" />
+        <div className="section-label">LET'S START A CONVERSATION</div>
+        <h2>Have something<br /><span>in mind?</span></h2>
+        <p>Connect with Sri Citrus Industries to discuss your enquiry.</p>
+        <button className="primary-btn" onClick={() => navigate("/contact")}>
+          Contact our team <ArrowUpRight size={18} />
+        </button>
+      </section>
+    </>
+  );
+}
+
+function ProductCard({ photo, index }) {
+  return (
+    <motion.article
+      className="product-card"
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, delay: (index % 3) * 0.07 }}
+    >
+      <div className="product-photo">
+        <img src={`/images/${photo}`} alt={`Sri Citrus product ${index + 1}`} loading="lazy" />
+        <span className="photo-number">0{index + 1}</span>
+      </div>
+      <div className="product-info">
+        <span>PRODUCT {String(index + 1).padStart(2, "0")}</span>
+        <ArrowUpRight size={18} />
+      </div>
+    </motion.article>
+  );
+}
+
+function About({ navigate }) {
+  return (
+    <>
+      <PageHero
+        number="01"
+        title={<>ABOUT <span>US.</span></>}
+        subtitle="The people, principles and purpose behind Sri Citrus Industries."
+        image="/images/project-14.jpeg"
+      />
+      <section className="section-pad about-intro">
+        <div className="about-statement">
+          <div className="section-label">OUR APPROACH</div>
+          <h2>Quality is not<br />an extra. It's the<br /><span>foundation.</span></h2>
+        </div>
+        <div className="about-description">
+          <p className="lead">
+            Sri Citrus Industries is committed to dependable work, consistent
+            standards and continuous improvement. Our approach is built around
+            care, responsibility and attention to detail.
+          </p>
+          <p>
+            We value strong working relationships and believe that progress
+            comes from listening, learning and delivering with purpose.
+          </p>
+          <button className="underlined-btn" onClick={() => navigate("/products")}>
+            Explore our products <ArrowUpRight size={17} />
+          </button>
+        </div>
+      </section>
+      <section className="about-image-band">
+        <img src="/images/project-1.jpeg" alt="Sri Citrus Industries work" loading="lazy" />
+        <div>
+          <span className="section-label">OUR COMMITMENT</span>
+          <h2>Built around<br /><span>what matters.</span></h2>
+        </div>
+      </section>
+      <section className="section-pad values-section">
+        <SectionHeading label="OUR PRINCIPLES" title={<>The values behind<br /><span>our work.</span></>} />
+        <div className="values-grid">
+          <ValueCard icon={<Award />} number="01" title="Quality" text="A consistent focus on standards, care and attention to detail." />
+          <ValueCard icon={<Building2 />} number="02" title="Commitment" text="A professional approach to our work and relationships." />
+          <ValueCard icon={<Settings />} number="03" title="Improvement" text="Learning and refining our processes as we move forward." />
+        </div>
+      </section>
+    </>
+  );
+}
+
+function ValueCard({ icon, number, title, text }) {
+  return (
+    <div className="value-card">
+      <div className="value-card-top">{icon}<span>{number}</span></div>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </div>
+  );
+}
+
+function Products({ navigate }) {
+  return (
+    <>
+      <PageHero
+        number="02"
+        title={<>OUR <span>PRODUCTS.</span></>}
+        subtitle="Browse the product gallery of Sri Citrus Industries."
+      />
+      <section className="section-pad">
+        <SectionHeading
+          label="PRODUCT COLLECTION"
+          title={<>Explore our<br /><span>catalogue.</span></>}
+        />
+        <div className="gallery-note">
+          <span>PRODUCT GALLERY</span>
+          <span>{products.length} PHOTOGRAPHS</span>
+        </div>
+        <div className="product-grid full-product-grid">
+          {products.map((photo, i) => (
+            <ProductCard photo={photo} index={i} key={photo} />
+          ))}
+        </div>
+      </section>
+      <section className="gallery-cta">
+        <h2>Need more information?</h2>
+        <button className="primary-btn" onClick={() => navigate("/contact")}>
+          Send an enquiry <ArrowUpRight size={18} />
+        </button>
+      </section>
+    </>
+  );
+}
+
+function Manufacturing({ navigate }) {
+  return (
+    <>
+      <PageHero
+        number="03"
+        title={<>MANUFACTURING<span>.</span></>}
+        subtitle="A quality-focused approach to process, precision and continuous improvement."
+        image="/images/project-14.jpeg"
+      />
+      <section className="section-pad manufacturing-intro">
+        <div>
+          <div className="section-label">OUR APPROACH</div>
+          <h2>Thoughtful processes.<br /><span>Dependable work.</span></h2>
+        </div>
+        <div>
+          <p className="lead">
+            We believe strong industrial work depends on careful planning,
+            attention to detail and a commitment to consistent standards.
+          </p>
+          <p className="muted-copy">
+            Explore the photographs below for a closer look at our work and
+            industrial environment.
+          </p>
+        </div>
+      </section>
+      <section className="manufacturing-mosaic">
+        <img className="mosaic-large" src="/images/project-1.jpeg" alt="Industrial work" loading="lazy" />
+        <img src="/images/project-2.jpeg" alt="Project detail" loading="lazy" />
+        <img src="/images/project-3.jpeg" alt="Project detail" loading="lazy" />
+      </section>
+      <section className="section-pad manufacturing-bottom">
+        <div className="section-label">DISCOVER MORE</div>
+        <h2>See our work<br /><span>in action.</span></h2>
+        <button className="primary-btn" onClick={() => navigate("/projects")}>
+          View project gallery <ArrowUpRight size={18} />
+        </button>
+      </section>
+    </>
+  );
+}
+
+function Projects() {
+  return (
+    <>
+      <PageHero
+        number="04"
+        title={<>OUR <span>PROJECTS.</span></>}
+        subtitle="A visual collection of work and project photographs."
+      />
+      <section className="section-pad">
+        <SectionHeading
+          label="PROJECT PORTFOLIO"
+          title={<>A closer look at<br /><span>our work.</span></>}
+        />
+        <div className="gallery-note">
+          <span>PROJECT GALLERY</span>
+          <span>{projects.length} PHOTOGRAPHS</span>
+        </div>
+        <div className="project-grid">
+          {projects.map((photo, i) => (
+            <motion.article
+              className="project-card"
+              key={photo}
+              initial={{ opacity: 0, y: 20 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
+            >
+              <img src={`/images/${photo}`} alt={`Sri Citrus project ${i + 1}`} loading="lazy" />
+              <div className="project-card-caption">
+                <span>PROJECT {String(i + 1).padStart(2, "0")}</span>
+                <MoveUpRight size={18} />
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </section>
+    </>
+  );
+}
+
+function Contact() {
+  const [submitted, setSubmitted] = useState(false);
+
+  function handleSubmit(event) {
+    event.preventDefault();
+    setSubmitted(true);
+  }
+
+  return (
+    <>
+      <PageHero
+        number="05"
+        title={<>LET'S <span>CONNECT.</span></>}
+        subtitle="Have a question or an enquiry? We'd be glad to hear from you."
+      />
+      <section className="section-pad contact-layout">
+        <div className="contact-copy">
+          <div className="section-label">GET IN TOUCH</div>
+          <h2>Let's start a<br /><span>conversation.</span></h2>
+          <p className="lead">
+            Send us a message and tell us a little about what you're looking for.
+          </p>
+          <div className="contact-info-card">
+            <div className="contact-info-icon"><Mail /></div>
+            <div><span>Email</span><small>Official email address to be added</small></div>
+          </div>
+          <div className="contact-info-card">
+            <div className="contact-info-icon"><Phone /></div>
+            <div><span>Phone</span><small>Official phone number to be added</small></div>
+          </div>
+          <div className="contact-info-card">
+            <div className="contact-info-icon"><MapPin /></div>
+            <div><span>Location</span><small>Company address to be added</small></div>
+          </div>
+        </div>
+
+        <form className="contact-form" onSubmit={handleSubmit}>
+          <div className="form-heading">
+            <span className="section-label">SEND AN ENQUIRY</span>
+            <h3>How can we help?</h3>
+            <p>Fill in the details below.</p>
+          </div>
+          <label>
+            Your name
+            <input type="text" name="name" placeholder="Enter your name" required />
+          </label>
+          <label>
+            Email address
+            <input type="email" name="email" placeholder="Enter your email" required />
+          </label>
+          <label>
+            Subject
+            <input type="text" name="subject" placeholder="What is this regarding?" required />
+          </label>
+          <label>
+            Your message
+            <textarea name="message" rows="4" placeholder="Tell us about your enquiry..." required />
+          </label>
+          <button className="primary-btn form-submit" type="submit">
+            Submit enquiry <Send size={16} />
+          </button>
+          {submitted && (
+            <p className="form-notice">
+              Your form layout is ready. The enquiry system still needs to be
+              connected before messages can be received.
+            </p>
+          )}
+          <p className="form-footnote">Your information will be used to respond to your enquiry.</p>
+        </form>
+      </section>
+    </>
+  );
+}
+
+function Footer({ navigate }) {
+  return (
+    <footer className="footer">
+      <div className="footer-main">
+        <div className="footer-identity">
+          <button className="brand footer-brand-button" onClick={() => navigate("/")}>
+            <span className="brand-mark">SC<span>.</span></span>
+            <span className="brand-name">SRI CITRUS<small>INDUSTRIES</small></span>
+          </button>
+          <p>Quality. Commitment. Progress.</p>
+        </div>
+        <div className="footer-links">
+          <span className="footer-heading">EXPLORE</span>
+          {pages.map(item => (
+            <button key={item.path} onClick={() => navigate(item.path)}>{item.name}</button>
+          ))}
+        </div>
+        <div className="footer-contact">
+          <span className="footer-heading">GET IN TOUCH</span>
+          <p>For enquiries and further information, visit our contact page.</p>
+          <button className="footer-contact-link" onClick={() => navigate("/contact")}>
+            Contact us <ArrowUpRight size={16} />
+          </button>
+        </div>
+      </div>
+      <div className="footer-bottom">
+        <span>© {new Date().getFullYear()} Sri Citrus Industries.</span>
+        <span>Designed with purpose.</span>
+        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+          BACK TO TOP ↑
+        </button>
+      </div>
+    </footer>
   );
 }
 
