@@ -1,4 +1,5 @@
-
+import Admin from "./Admin";
+import { supabase } from "./supabase";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -36,21 +37,26 @@ const fadeUp = {
 
 function App() {
   const [page, setPage] = useState(
-    pages.some(item => item.path === window.location.pathname)
+  window.location.pathname === "/admin"
+    ? "/admin"
+    : pages.some(item => item.path === window.location.pathname)
       ? window.location.pathname
       : "/"
-  );
+);
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleBack = () => {
-      setPage(
-        pages.some(item => item.path === window.location.pathname)
-          ? window.location.pathname
-          : "/"
-      );
-      setMenuOpen(false);
-    };
+  setPage(
+    window.location.pathname === "/admin"
+      ? "/admin"
+      : pages.some(item => item.path === window.location.pathname)
+        ? window.location.pathname
+        : "/"
+  );
+
+  setMenuOpen(false);
+};
 
     window.addEventListener("popstate", handleBack);
     return () => window.removeEventListener("popstate", handleBack);
@@ -71,7 +77,9 @@ function App() {
     setMenuOpen(false);
     window.scrollTo({ top: 0, behavior: "instant" });
   }
-
+if (window.location.pathname === "/admin") {
+  return <Admin />;
+}
   return (
     <div className="site">
       <header className="navbar">
@@ -141,7 +149,12 @@ function Eyebrow({ children }) {
 function PageHero({ number, title, subtitle, image }) {
   return (
     <section className="page-hero">
-      {image && <div className="page-hero-image" style={{ backgroundImage: `url(${image})` }} />}
+      {image && (
+  <div
+    className="page-hero-image"
+    style={{ backgroundImage: `url(${image})` }}
+  />
+)}
       <div className="page-hero-inner">
         <div className="section-label">{number} / SRI CITRUS INDUSTRIES</div>
         <h1>{title}</h1>
@@ -303,9 +316,14 @@ function ProductCard({ photo, index }) {
       transition={{ duration: 0.45, delay: (index % 3) * 0.07 }}
     >
       <div className="product-photo">
-        <img src={`/images/${photo}`} alt={`Sri Citrus product ${index + 1}`} loading="lazy" />
+        <img
+          src={`/images/${photo}`}
+          alt={`Sri Citrus product ${index + 1}`}
+          loading="lazy"
+        />
         <span className="photo-number">0{index + 1}</span>
       </div>
+
       <div className="product-info">
         <span>PRODUCT {String(index + 1).padStart(2, "0")}</span>
         <ArrowUpRight size={18} />
@@ -313,7 +331,6 @@ function ProductCard({ photo, index }) {
     </motion.article>
   );
 }
-
 function About({ navigate }) {
   return (
     <>
@@ -454,15 +471,18 @@ function Projects() {
         title={<>OUR <span>PROJECTS.</span></>}
         subtitle="A visual collection of work and project photographs."
       />
+
       <section className="section-pad">
         <SectionHeading
           label="PROJECT PORTFOLIO"
           title={<>A closer look at<br /><span>our work.</span></>}
         />
+
         <div className="gallery-note">
           <span>PROJECT GALLERY</span>
           <span>{projects.length} PHOTOGRAPHS</span>
         </div>
+
         <div className="project-grid">
           {projects.map((photo, i) => (
             <motion.article
@@ -473,7 +493,12 @@ function Projects() {
               viewport={{ once: true, amount: 0.12 }}
               transition={{ duration: 0.4, delay: (i % 3) * 0.06 }}
             >
-              <img src={`/images/${photo}`} alt={`Sri Citrus project ${i + 1}`} loading="lazy" />
+              <img
+                src={`/images/${photo}`}
+                alt={`Sri Citrus project ${i + 1}`}
+                loading="lazy"
+              />
+
               <div className="project-card-caption">
                 <span>PROJECT {String(i + 1).padStart(2, "0")}</span>
                 <MoveUpRight size={18} />
@@ -486,12 +511,44 @@ function Projects() {
   );
 }
 
+
 function Contact() {
   const [submitted, setSubmitted] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    setSubmitted(true);
+
+    setLoading(true);
+    setSubmitted(false);
+    setErrorMessage("");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+
+    const enquiry = {
+      name: formData.get("name"),
+      email: formData.get("email"),
+      phone: formData.get("phone"),
+      subject: formData.get("subject"),
+      message: formData.get("message"),
+    };
+
+    try {
+      const { error } = await supabase
+        .from("enquiries")
+        .insert([enquiry]);
+
+      if (error) throw error;
+
+      setSubmitted(true);
+      form.reset();
+    } catch (error) {
+      setErrorMessage(error.message);
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (
@@ -501,6 +558,7 @@ function Contact() {
         title={<>LET'S <span>CONNECT.</span></>}
         subtitle="Have a question or an enquiry? We'd be glad to hear from you."
       />
+
       <section className="section-pad contact-layout">
         <div className="contact-copy">
           <div className="section-label">GET IN TOUCH</div>
@@ -508,14 +566,17 @@ function Contact() {
           <p className="lead">
             Send us a message and tell us a little about what you're looking for.
           </p>
+
           <div className="contact-info-card">
             <div className="contact-info-icon"><Mail /></div>
             <div><span>Email</span><small>Official email address to be added</small></div>
           </div>
+
           <div className="contact-info-card">
             <div className="contact-info-icon"><Phone /></div>
             <div><span>Phone</span><small>Official phone number to be added</small></div>
           </div>
+
           <div className="contact-info-card">
             <div className="contact-info-icon"><MapPin /></div>
             <div><span>Location</span><small>Company address to be added</small></div>
@@ -528,32 +589,52 @@ function Contact() {
             <h3>How can we help?</h3>
             <p>Fill in the details below.</p>
           </div>
+
           <label>
             Your name
-            <input type="text" name="name" placeholder="Enter your name" required />
+            <input name="name" type="text" placeholder="Enter your name" required />
           </label>
+
           <label>
             Email address
-            <input type="email" name="email" placeholder="Enter your email" required />
+            <input name="email" type="email" placeholder="Enter your email" required />
           </label>
+
+          <label>
+            Phone number
+            <input name="phone" type="tel" placeholder="Enter your phone number" required />
+          </label>
+
           <label>
             Subject
-            <input type="text" name="subject" placeholder="What is this regarding?" required />
+            <input name="subject" type="text" placeholder="What is this regarding?" required />
           </label>
+
           <label>
             Your message
             <textarea name="message" rows="4" placeholder="Tell us about your enquiry..." required />
           </label>
-          <button className="primary-btn form-submit" type="submit">
-            Submit enquiry <Send size={16} />
+
+          <button className="primary-btn form-submit" type="submit" disabled={loading}>
+            {loading ? "Sending..." : "Submit enquiry"}
+            <Send size={16} />
           </button>
+
           {submitted && (
             <p className="form-notice">
-              Your form layout is ready. The enquiry system still needs to be
-              connected before messages can be received.
+              Thank you! Your enquiry has been submitted successfully.
             </p>
           )}
-          <p className="form-footnote">Your information will be used to respond to your enquiry.</p>
+
+          {errorMessage && (
+            <p className="form-notice">
+              Unable to submit your enquiry: {errorMessage}
+            </p>
+          )}
+
+          <p className="form-footnote">
+            Your information will be used to respond to your enquiry.
+          </p>
         </form>
       </section>
     </>
@@ -565,30 +646,41 @@ function Footer({ navigate }) {
     <footer className="footer">
       <div className="footer-main">
         <div className="footer-identity">
-          <button className="brand footer-brand-button" onClick={() => navigate("/")}>
+          <button
+            className="brand footer-brand-button"
+            onClick={() => navigate("/")}
+          >
             <span className="brand-mark">SC<span>.</span></span>
-            <span className="brand-name">SRI CITRUS<small>INDUSTRIES</small></span>
+            <span className="brand-name">
+              SRI CITRUS<small>INDUSTRIES</small>
+            </span>
           </button>
           <p>Quality. Commitment. Progress.</p>
         </div>
+
         <div className="footer-links">
           <span className="footer-heading">EXPLORE</span>
           {pages.map(item => (
-            <button key={item.path} onClick={() => navigate(item.path)}>{item.name}</button>
+            <button
+              key={item.path}
+              onClick={() => navigate(item.path)}
+            >
+              {item.name}
+            </button>
           ))}
         </div>
-        <div className="footer-contact">
-          <span className="footer-heading">GET IN TOUCH</span>
-          <p>For enquiries and further information, visit our contact page.</p>
-          <button className="footer-contact-link" onClick={() => navigate("/contact")}>
-            Contact us <ArrowUpRight size={16} />
-          </button>
-        </div>
       </div>
+
       <div className="footer-bottom">
-        <span>© {new Date().getFullYear()} Sri Citrus Industries.</span>
+        <span>
+          © {new Date().getFullYear()} Sri Citrus Industries. All rights reserved.
+        </span>
         <span>Designed with purpose.</span>
-        <button onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}>
+        <button
+          onClick={() =>
+            window.scrollTo({ top: 0, behavior: "smooth" })
+          }
+        >
           BACK TO TOP ↑
         </button>
       </div>

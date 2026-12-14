@@ -1,20 +1,29 @@
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
+
+
 :root {
   font-family: 'DM Sans', sans-serif;
-  color: #f4f3ef;
-  background: #101010;
+  color: #F3F0E8;
+  background: #111A1D;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --orange: #ff702b;
-  --orange-light: #ff925c;
-  --dark: #101010;
-  --panel: #171716;
-  --muted: #a09f9b;
-  --line: #30302e;
+
+  --orange: #F28C28;
+  --orange-light: #FFAB52;
+  --dark: #111A1D;
+  --panel: #1B272A;
+  --muted: #A9B0AD;
+  --line: #354044;
   --heading: 'Space Grotesk', sans-serif;
+
+  --gold: #C6A46A;
+  --ivory: #F3F0E8;
+  --citrus-green: #526B50;
 }
+
+
 
 * {
   box-sizing: border-box;
@@ -41,6 +50,7 @@ button, input, textarea {
 button {
   cursor: pointer;
 }
+
 
 button:focus-visible,
 input:focus-visible,
@@ -1501,8 +1511,31 @@ h2 span,
   }
 }
 .brand-logo {
-  width: 52px;
-  height: 52px;
+  width: 75px;
+  height: 65px;
   object-fit: contain;
   display: block;
+  flex-shrink: 0;
+}
+/* PREMIUM ORANGE ACCENTS */
+
+.primary-btn {
+  background: linear-gradient(135deg, #F28C28, #FFAB52);
+  color: #111A1D;
+  border: none;
+}
+
+.primary-btn:hover {
+  background: linear-gradient(135deg, #FFAB52, #F28C28);
+  transform: translateY(-3px);
+}
+
+a:hover,
+button:hover {
+  transition: all 0.3s ease;
+}
+
+::selection {
+  background: #F28C28;
+  color: #111A1D;
 }
