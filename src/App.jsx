@@ -511,7 +511,6 @@ function Projects() {
   );
 }
 
-
 function Contact() {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -526,15 +525,20 @@ function Contact() {
 
     const form = event.currentTarget;
     const formData = new FormData(form);
-
+console.log("Customer name:", formData.get("name"));
     const enquiry = {
-      name: formData.get("name"),
-      email: formData.get("email"),
-      phone: formData.get("phone"),
-      subject: formData.get("subject"),
-      message: formData.get("message"),
-    };
+  customer_name: String(formData.get("name") || "").trim(),
+  email: String(formData.get("email") || "").trim(),
+  phone: String(formData.get("phone") || "").trim(),
+  subject: String(formData.get("subject") || "").trim(),
+  message: String(formData.get("message") || "").trim(),
+};
 
+if (!enquiry.customer_name) {
+  setErrorMessage("Please enter your name.");
+  setLoading(false);
+  return;
+}
     try {
       const { error } = await supabase
         .from("enquiries")
